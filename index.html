@@ -59,10 +59,26 @@
             font-size: 18px;
             border: 2px solid #ddd;
             border-radius: 8px;
-            margin-bottom: 30px;
+            margin-bottom: 15px;
             box-sizing: border-box;
         }
         select:focus {
+            border-color: #ff9900;
+            outline: none;
+        }
+        .other-input {
+            display: none;
+            margin-bottom: 25px;
+        }
+        .other-input input {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        .other-input input:focus {
             border-color: #ff9900;
             outline: none;
         }
@@ -76,6 +92,7 @@
             border: none;
             border-radius: 8px;
             cursor: pointer;
+            margin-top: 15px;
         }
         button:hover {
             background-color: #e88a00;
@@ -105,12 +122,16 @@
         <input type="text" id="aaLogin" placeholder="Enter AA Login" autofocus>
         
         <label for="reason">Reason</label>
-        <select id="reason">
+        <select id="reason" onchange="toggleOther()">
             <option value="">-- Select a reason --</option>
             <option value="Waiting for station">Waiting for station</option>
             <option value="Station not working">Station not working</option>
-            <option value="Other">Other</option>
+            <option value="__other_option__">Other</option>
         </select>
+        
+        <div class="other-input" id="otherDiv">
+            <input type="text" id="otherReason" placeholder="Please specify reason">
+        </div>
         
         <button onclick="submitAlert()">Submit Alert</button>
         
@@ -123,10 +144,23 @@
         var GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdn2zi3jru60yp4qFLkwbLJVYX8HG0htoMQaaVwqVBlECYC6Q/formResponse";
         var ENTRY_AA_LOGIN = "entry.1584208310";
         var ENTRY_REASON = "entry.165501679";
+        var ENTRY_REASON_OTHER = "entry.165501679.other_option_response";
+
+        function toggleOther() {
+            var reason = document.getElementById('reason').value;
+            var otherDiv = document.getElementById('otherDiv');
+            if (reason === '__other_option__') {
+                otherDiv.style.display = 'block';
+                document.getElementById('otherReason').focus();
+            } else {
+                otherDiv.style.display = 'none';
+            }
+        }
 
         function submitAlert() {
             var aaLogin = document.getElementById('aaLogin').value.trim();
             var reason = document.getElementById('reason').value;
+            var otherReason = document.getElementById('otherReason').value.trim();
             var status = document.getElementById('status');
 
             if (!aaLogin) {
@@ -137,12 +171,23 @@
                 status.innerHTML = '<span class="error">Please select a reason</span>';
                 return;
             }
+            if (reason === '__other_option__' && !otherReason) {
+                status.innerHTML = '<span class="error">Please specify your reason</span>';
+                return;
+            }
 
             // Build the form data URL
             var formData = GOOGLE_FORM_URL + 
-                "?" + ENTRY_AA_LOGIN + "=" + encodeURIComponent(aaLogin) + 
-                "&" + ENTRY_REASON + "=" + encodeURIComponent(reason) + 
-                "&submit=Submit";
+                "?" + ENTRY_AA_LOGIN + "=" + encodeURIComponent(aaLogin);
+
+            if (reason === '__other_option__') {
+                formData += "&" + ENTRY_REASON + "=" + encodeURIComponent("__other_option__");
+                formData += "&" + ENTRY_REASON_OTHER + "=" + encodeURIComponent(otherReason);
+            } else {
+                formData += "&" + ENTRY_REASON + "=" + encodeURIComponent(reason);
+            }
+
+            formData += "&submit=Submit";
 
             // Submit via hidden iframe (no CORS issues)
             var iframe = document.createElement('iframe');
@@ -157,6 +202,8 @@
             setTimeout(function() {
                 document.getElementById('aaLogin').value = '';
                 document.getElementById('reason').value = '';
+                document.getElementById('otherReason').value = '';
+                document.getElementById('otherDiv').style.display = 'none';
                 status.innerHTML = '';
                 document.getElementById('aaLogin').focus();
                 document.body.removeChild(iframe);
