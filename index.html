@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>1 East Standby Alert</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #232f3e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            flex-direction: column;
+            font-family: Arial, sans-serif;
+        }
+        h1 {
+            color: #ff9900;
+            margin-bottom: 5px;
+        }
+        h3 {
+            color: #ddd;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 600px;
+        }
+        .form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        label {
+            font-size: 16px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+            color: #232f3e;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-sizing: border-box;
+        }
+        input[type="text"]:focus {
+            border-color: #ff9900;
+            outline: none;
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-sizing: border-box;
+        }
+        select:focus {
+            border-color: #ff9900;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            background-color: #ff9900;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #e88a00;
+        }
+        .status {
+            margin-top: 20px;
+            font-size: 18px;
+            text-align: center;
+            min-height: 30px;
+        }
+        .success { color: #4caf50; font-weight: bold; }
+        .error { color: #ff4444; font-weight: bold; }
+        .info {
+            color: #ddd;
+            font-size: 14px;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚨 1 East Standby Alert</h1>
+    <h3>Please check your phone for your station or scan your badge at the computer behind the leadership desk</h3>
+    
+    <div class="form-container">
+        <label for="aaLogin">Login / Scan Barcode</label>
+        <input type="text" id="aaLogin" placeholder="Enter AA Login" autofocus>
+        
+        <label for="reason">Reason</label>
+        <select id="reason">
+            <option value="">-- Select a reason --</option>
+            <option value="Waiting for station">Waiting for station</option>
+            <option value="Station not working">Station not working</option>
+            <option value="Other">Other</option>
+        </select>
+        
+        <button onclick="submitAlert()">Submit Alert</button>
+        
+        <div class="status" id="status"></div>
+    </div>
+    
+    <p class="info">Have a good shift</p>
+
+    <script>
+        var GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdn2zi3jru60yp4qFLkwbLJVYX8HG0htoMQaaVwqVBlECYC6Q/formResponse";
+        var ENTRY_AA_LOGIN = "entry.1584208310";
+        var ENTRY_REASON = "entry.165501679";
+
+        function submitAlert() {
+            var aaLogin = document.getElementById('aaLogin').value.trim();
+            var reason = document.getElementById('reason').value;
+            var status = document.getElementById('status');
+
+            if (!aaLogin) {
+                status.innerHTML = '<span class="error">Please enter AA Login</span>';
+                return;
+            }
+            if (!reason) {
+                status.innerHTML = '<span class="error">Please select a reason</span>';
+                return;
+            }
+
+            // Build the form data URL
+            var formData = GOOGLE_FORM_URL + 
+                "?" + ENTRY_AA_LOGIN + "=" + encodeURIComponent(aaLogin) + 
+                "&" + ENTRY_REASON + "=" + encodeURIComponent(reason) + 
+                "&submit=Submit";
+
+            // Submit via hidden iframe (no CORS issues)
+            var iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = formData;
+            document.body.appendChild(iframe);
+
+            // Show success and reset
+            status.innerHTML = '<span class="success">✅ Alert sent! PA/AM notified.</span>';
+            
+            // Reset form after 5 seconds
+            setTimeout(function() {
+                document.getElementById('aaLogin').value = '';
+                document.getElementById('reason').value = '';
+                status.innerHTML = '';
+                document.getElementById('aaLogin').focus();
+                document.body.removeChild(iframe);
+            }, 5000);
+        }
+
+        // Allow Enter key to move to reason
+        document.getElementById('aaLogin').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('reason').focus();
+            }
+        });
+    </script>
+</body>
+</html>
+
